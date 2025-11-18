@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+/* PharmaDesk Design Tokens */
+:root {
+  --pd-background: #ffffff;
+  --pd-foreground: #171717;
+  --pd-sidebar-bg: #34495E;
+  --pd-main-bg: #F4F7FC;
+  --pd-card-bg: #FFFFFF;
+  --pd-header-bg: #FFFFFF;
+  --pd-text-primary: #2C3E50;
+  --pd-text-secondary: #8A97A8;
+  --pd-border-color: #EAEFF7;
+  --pd-active-link-bg: #1ABC9C; /* Ana renk */
+  --pd-positive-color: #27AE60;
+  --pd-negative-color: #E74C3C;
+  --pd-font-family: 'Poppins', sans-serif;
+}
+
+body {
+    font-family: var(--pd-font-family);
+}
