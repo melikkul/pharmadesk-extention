@@ -1,49 +1,78 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import OverlayPanel from './OverlayPanel';
-// Eğer css dosyanın adı farklıysa (örn: global.css) burayı düzelt
 import '../index.css'; 
 
 const rootId = 'pharmadesk-extension-root';
 
-// Sayfada zaten yoksa ekle
-if (!document.getElementById(rootId)) {
-  const rootElement = document.createElement('div');
-  rootElement.id = rootId;
-  
-  // Shadow DOM kullanıyoruz ki sitenin stilleri bizimkini bozmasın
-  const shadowRoot = rootElement.attachShadow({ mode: 'open' });
-  
-  // Stil dosyasını Shadow DOM içine import etmemiz gerekebilir
-  // Ancak Vite HMR ile geliştirme yaparken style'lar bazen head'e eklenir.
-  // Shadow DOM içinde Tailwind class'larının çalışması için style'ı manuel ekliyoruz:
-  const styleElement = document.createElement('style');
-  // Not: Production build'de bu kısım farklı yönetilebilir ama dev modda şu an için yeterli.
-  // Daha sağlam bir yöntem için stil dosyasını import edip inject etmek gerekir.
-  
-  document.body.appendChild(rootElement);
+// Renkli ve düzenli loglama fonksiyonu
+const logger = (message: string, type: 'info' | 'error' | 'warn' = 'info') => {
+  const styles = {
+    info: 'background: #1ABC9C; color: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;',
+    error: 'background: #E74C3C; color: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;',
+    warn: 'background: #F39C12; color: white; padding: 2px 5px; border-radius: 3px; font-weight: bold;',
+  };
+  console.log(`%c[PharmaDesk]`, styles[type], message);
+};
 
-  // React Root oluştur
-  const root = ReactDOM.createRoot(shadowRoot);
-  
-  // Tailwind stillerini Shadow DOM içine geçirmek için bir trick (Dev modda bazen gerekebilir)
-  // Normalde content script css'leri sayfaya uygulanır ama shadow dom izole eder.
-  // Şimdilik React bileşeni içinde `className` kullanıyoruz, 
-  // eğer stiller görünmezse `src/index.css` dosyasını manifest'te css olarak tanımlamıştık, o sayfaya işler.
-  // Biz Shadow DOM yerine direkt body'e append edelim ki stilleri gör (daha basit test için):
-  
-  root.render(
-    <React.StrictMode>
-        {/* Shadow DOM kullanırsak dış CSS işlemezi, o yüzden stilleri <style> ile içine gömmek lazım.
-            Şimdilik kolaylık olsun diye Shadow DOM'un stiline import edilen CSS'i veriyoruz */}
-        <style>
-            {`@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');`}
-            {/* Tailwind stilleri build edildiğinde buraya gelmeli. 
-                Vite eklentisiyle bu otomatik olur ama shadow dom'da manuel gerekebilir.
-                Eğer stil görmezsen shadowRoot yerine direkt document.body'e div ekleyip render edebilirsin.
-            */}
-        </style>
-        <OverlayPanel />
-    </React.StrictMode>
-  );
-}
+const injectApp = () => {
+  try {
+    // Zaten varsa tekrar ekleme
+    if (document.getElementById(rootId)) {
+      return;
+    }
+
+    logger('Başlatılıyor... DOM enjekte edilecek.');
+
+    const rootElement = document.createElement('div');
+    rootElement.id = rootId;
+    
+    // --- KRİTİK CSS AYARLARI ---
+    // Container'ı sayfanın en üstüne, görünmez bir katman olarak seriyoruz.
+    rootElement.style.cssText = `
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      z-index: 2147483647 !important;
+      pointer-events: none !important;
+      background: transparent !important;
+    `;
+    
+    document.body.appendChild(rootElement);
+
+    const root = ReactDOM.createRoot(rootElement);
+    root.render(
+      <React.StrictMode>
+          <OverlayPanel />
+      </React.StrictMode>
+    );
+    
+    logger('Başarıyla yüklendi ve render edildi.');
+    
+  } catch (err) {
+    logger(`Yükleme hatası: ${err}`, 'error');
+  }
+};
+
+// 1. İlk yüklemede çalıştır
+injectApp();
+
+// 2. Sitenin değişimlerini izle (SPA ve Dinamik Siteler için)
+// DÜZELTME: 'mutations' parametresini kaldırdık çünkü kullanmıyoruz.
+const observer = new MutationObserver(() => {
+  if (!document.getElementById(rootId)) {
+    logger('DOM elemanı silindi! Tekrar enjekte ediliyor...', 'warn');
+    injectApp();
+  }
+});
+
+// Tüm vücudu izlemeye al
+observer.observe(document.body, {
+  childList: true,
+  subtree: true,
+});
+
+// Test için global erişim (Opsiyonel)
+(window as any).pharmaDeskLog = logger;

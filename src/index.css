@@ -1,23 +1,33 @@
-@import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+/* --- CSS DOMINANCE & RESET --- */
+/* Eklenti container'ı içindeki TÜM elementleri sitenin stilinden koru */
+#pharmadesk-ui * {
+  box-sizing: border-box !important;
+  font-family: 'Poppins', sans-serif !important;
+  /* Sitenin global link, button vb stillerini ezmek için: */
+  line-height: 1.5 !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar Özelleştirme (Panel içi) */
+#pharmadesk-ui ::-webkit-scrollbar {
+  width: 6px !important;
+}
+#pharmadesk-ui ::-webkit-scrollbar-track {
+  background: #f1f1f1 !important;
+}
+#pharmadesk-ui ::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+  border-radius: 3px !important;
+}
+#pharmadesk-ui ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8 !important;
+}
 
 /* PharmaDesk Design Tokens */
 :root {
-  --pd-background: #ffffff;
-  --pd-foreground: #171717;
-  --pd-sidebar-bg: #34495E;
-  --pd-main-bg: #F4F7FC;
-  --pd-card-bg: #FFFFFF;
-  --pd-header-bg: #FFFFFF;
-  --pd-text-primary: #2C3E50;
-  --pd-text-secondary: #8A97A8;
-  --pd-border-color: #EAEFF7;
-  --pd-active-link-bg: #1ABC9C; /* Ana renk */
-  --pd-positive-color: #27AE60;
-  --pd-negative-color: #E74C3C;
+  --pd-active-link-bg: #1ABC9C;
   --pd-font-family: 'Poppins', sans-serif;
-}
-
-body {
-    font-family: var(--pd-font-family);
 }
